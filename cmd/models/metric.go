@@ -45,7 +45,7 @@ func (d Date) MarshalJSON() ([]byte, error) {
 }
 
 type Metric struct {
-	RecordDate *Date     `json:"record_date,omitzero"`
+	RecordDate Date      `json:"record_date,omitzero"`
 	Weight     int       `json:"weight,omitempty"`
 	MuscleMass int       `json:"muscle_mass,omitempty"`
 	Steps      int       `json:"steps,omitempty"`

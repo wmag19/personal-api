@@ -6,6 +6,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/wmag19/fitness-api/cmd/db"
 	"github.com/wmag19/fitness-api/cmd/models"
@@ -29,9 +30,18 @@ func (s *Server) HandlerNewMetric(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Error decoding JSON body: %v", err)
 		return
 	}
+	var date time.Time
+	if requestMetric.RecordDate.Time.IsZero() {
+		now := time.Now().UTC()
+		date = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+	} else {
+		date = requestMetric.RecordDate.Time
+	}
+
+	//TODO: Add Date now if
 
 	createParams := db.CreateEntryParams{
-		RecordDate:   requestMetric.RecordDate.Time,
+		RecordDate:   date,
 		WeightKg:     sql.NullInt32{Int32: int32(requestMetric.Weight), Valid: true},
 		MuscleMassKg: sql.NullInt32{Int32: int32(requestMetric.MuscleMass), Valid: true},
 		Steps:        sql.NullInt32{Int32: int32(requestMetric.Steps), Valid: true},
@@ -45,7 +55,7 @@ func (s *Server) HandlerNewMetric(w http.ResponseWriter, r *http.Request) {
 
 	}
 	responseMetric := models.Metric{
-		RecordDate: &models.Date{Time: dbMetric.RecordDate},
+		RecordDate: models.Date{Time: dbMetric.RecordDate},
 		Weight:     int(dbMetric.WeightKg.Int32),
 		MuscleMass: int(dbMetric.MuscleMassKg.Int32),
 		Steps:      int(dbMetric.Steps.Int32),
@@ -64,6 +74,19 @@ func (s *Server) HandlerNewMetric(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-func requestMetrictToDbMetric(models.Metric) (db.CreateEntryParams, error) {
-	return db.CreateEntryParams{}, nil
+func requestMetricToDbMetric(m models.Metric) db.CreateEntryParams {
+	var dbParams db.CreateEntryParams
+
+	switch { //Cleanup - this isn't great
+	case m.Steps == 0:
+		dbParams.Steps.Valid = false
+	case m.Weight == 0:
+		dbParams.WeightKg.Valid = false
+	case m.SleepScore == 0:
+		dbParams.SleepScore.Valid = false
+	case m.MuscleMass == 0:
+		dbParams.MuscleMassKg.Valid = false
+	}
+
+	return dbParams
 }
