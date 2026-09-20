@@ -1,0 +1,69 @@
+package api
+
+import (
+	"database/sql"
+	"encoding/json"
+	"io"
+	"log"
+	"net/http"
+
+	"github.com/wmag19/fitness-api/cmd/db"
+	"github.com/wmag19/fitness-api/cmd/models"
+)
+
+func (s *Server) HandlerNewMetric(w http.ResponseWriter, r *http.Request) {
+
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20) //1MB
+	defer r.Body.Close()
+
+	var requestMetric models.Metric
+	dec := json.NewDecoder(r.Body)
+	err := dec.Decode(&requestMetric)
+	if err == io.EOF {
+		http.Error(w, "no request body given", http.StatusBadRequest)
+		log.Printf("error decoding JSON body: %v", err)
+		return
+	}
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		log.Printf("Error decoding JSON body: %v", err)
+		return
+	}
+
+	createParams := db.CreateEntryParams{
+		RecordDate:   requestMetric.RecordDate.Time,
+		WeightKg:     sql.NullInt32{Int32: int32(requestMetric.Weight), Valid: true},
+		MuscleMassKg: sql.NullInt32{Int32: int32(requestMetric.MuscleMass), Valid: true},
+		Steps:        sql.NullInt32{Int32: int32(requestMetric.Steps), Valid: true},
+		SleepScore:   sql.NullInt16{Int16: int16(requestMetric.SleepScore), Valid: true},
+	}
+	dbMetric, err := s.Store.CreateEntry(r.Context(), createParams)
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		log.Println(err)
+		return
+
+	}
+	responseMetric := models.Metric{
+		RecordDate: &models.Date{Time: dbMetric.RecordDate},
+		Weight:     int(dbMetric.WeightKg.Int32),
+		MuscleMass: int(dbMetric.MuscleMassKg.Int32),
+		Steps:      int(dbMetric.Steps.Int32),
+		SleepScore: int(dbMetric.SleepScore.Int16),
+		CreatedAt:  dbMetric.CreatedAt,
+	}
+
+	responseBody, err := json.Marshal(responseMetric)
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		log.Println(err)
+		return
+	}
+	//Marshall to JSON and write the response back
+	w.Write(responseBody)
+	w.WriteHeader(http.StatusOK)
+}
+
+func requestMetrictToDbMetric(models.Metric) (db.CreateEntryParams, error) {
+	return db.CreateEntryParams{}, nil
+}
