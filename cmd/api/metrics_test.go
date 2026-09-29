@@ -9,8 +9,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/wmag19/fitness-api/cmd/db"
-	"github.com/wmag19/fitness-api/cmd/models"
+	"github.com/wmag19/personal-api/cmd/db"
+	"github.com/wmag19/personal-api/cmd/models"
 )
 
 type TestCase struct {

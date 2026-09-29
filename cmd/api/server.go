@@ -3,7 +3,7 @@ package api
 import (
 	"context"
 
-	"github.com/wmag19/fitness-api/cmd/db"
+	"github.com/wmag19/personal-api/cmd/db"
 )
 
 // type Server struct {

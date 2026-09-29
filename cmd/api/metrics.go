@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/wmag19/fitness-api/cmd/db"
-	"github.com/wmag19/fitness-api/cmd/models"
+	"github.com/wmag19/personal-api/cmd/db"
+	"github.com/wmag19/personal-api/cmd/models"
 )
 
 func (s *Server) HandlerNewMetric(w http.ResponseWriter, r *http.Request) {

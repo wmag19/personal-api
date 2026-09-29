@@ -1,4 +1,4 @@
-module github.com/wmag19/fitness-api
+module github.com/wmag19/personal-api
 
 go 1.27.1
 

@@ -8,9 +8,9 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/joho/godotenv"
-	"github.com/wmag19/fitness-api/cmd/api"
-	"github.com/wmag19/fitness-api/cmd/db"
-	"github.com/wmag19/fitness-api/cmd/web"
+	"github.com/wmag19/personal-api/cmd/api"
+	"github.com/wmag19/personal-api/cmd/db"
+	"github.com/wmag19/personal-api/cmd/web"
 )
 
 func main() {
