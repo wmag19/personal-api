@@ -45,12 +45,12 @@ func (d Date) MarshalJSON() ([]byte, error) {
 }
 
 type Metric struct {
-	RecordDate Date      `json:"record_date,omitempty"`
+	RecordDate Date      `json:"record_date,omitzero"`
 	Weight     int       `json:"weight,omitempty"`
 	MuscleMass int       `json:"muscle_mass,omitempty"`
 	Steps      int       `json:"steps,omitempty"`
 	SleepScore int       `json:"sleep_score,omitempty"`
-	CreatedAt  time.Time `json:"created_at,omitempty"`
+	CreatedAt  time.Time `json:"created_at,omitzero"`
 }
 
 func NewMetric(Weight, MuscleMass, Steps, SleepScore int) Metric {
